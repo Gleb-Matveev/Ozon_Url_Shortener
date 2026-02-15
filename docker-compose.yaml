@@ -1,0 +1,32 @@
+version: "3.9"
+services:
+  postgres:
+    image: postgres:14.8-alpine3.18
+    environment:
+      POSTGRES_DB: "urls"
+      POSTGRES_USER: "user"
+      POSTGRES_PASSWORD: "use_short_url"
+      PGDATA: "/var/lib/postgresql/data/pgdata"
+    volumes:
+      - ./init_scripts:/docker-entrypoint-initdb.d
+      - urlsdb-data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DB_USER: user
+      PASSWORD: use_short_url
+      DATABASE_NAME: urls
+      DB_PORT: 5432
+      HOST: postgres
+      STORAGE_TYPE: postgres
+      APP_PORT: :8000
+    depends_on:
+      - postgres
+
+volumes:
+  urlsdb-data:
