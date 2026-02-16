@@ -57,9 +57,5 @@ func createShortUrl(url string, i int) string {
 	hashString := base64.RawURLEncoding.EncodeToString(hashBytes[:])[:10]
 	hashString = strings.ReplaceAll(hashString, "-", "_")
 
-	/* if i == 0 {
-		hashString = "Av9s78_sLm" // for testing collision handling
-	} */
-
 	return hashString
 }

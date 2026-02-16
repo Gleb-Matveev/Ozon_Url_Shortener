@@ -15,6 +15,20 @@ func NewShortURLService(st storage.Storage) *ShortUrlService {
 	return &ShortUrlService{st: st}
 }
 
+func (s *ShortUrlService) StoreUrl(url string, ctx context.Context) (string, error) {
+	err := validateUrl(url)
+	if err != nil {
+		return "", err
+	}
+	shortUrl, err := s.st.StoreShortUrl(ctx, url)
+	return shortUrl, err
+}
+
+func (s *ShortUrlService) GetUrl(url string, ctx context.Context) (string, error) {
+	fullUrl, err := s.st.GetFullUrl(ctx, url)
+	return fullUrl, err
+}
+
 func validateUrl(url string) error {
 	u, err := urllib.ParseRequestURI(url)
 
@@ -31,18 +45,4 @@ func validateUrl(url string) error {
 	}
 
 	return nil
-}
-
-func (s *ShortUrlService) StoreUrl(url string, ctx context.Context) (string, error) {
-	err := validateUrl(url)
-	if err != nil {
-		return "", err
-	}
-	shortUrl, err := s.st.StoreShortUrl(ctx, url)
-	return shortUrl, err
-}
-
-func (s *ShortUrlService) GetUrl(url string, ctx context.Context) (string, error) {
-	fullUrl, err := s.st.GetFullUrl(ctx, url)
-	return fullUrl, err
 }

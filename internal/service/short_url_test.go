@@ -7,6 +7,8 @@ import (
 	"testing"
 	"url_shortener/internal"
 	"url_shortener/internal/storage"
+
+	"github.com/stretchr/testify/require"
 )
 
 func TestValidateUrl(t *testing.T) {
@@ -30,15 +32,11 @@ func TestValidateUrl(t *testing.T) {
 			isValid := validateUrl(tt.url)
 
 			if tt.wantErr {
-				if isValid == nil {
-					t.Fatalf("IsValid for %s should be %v, but it is %v", tt.url, ErrInvalidUrl, isValid)
-				}
+				require.EqualError(t, ErrInvalidUrl, isValid.Error(), "validateUrl should fail")
 				return
 			}
 
-			if isValid != nil {
-				t.Fatalf("Is Valid for %s should be %v, but it is %v", tt.url, nil, isValid)
-			}
+			require.NoError(t, isValid, "validateUrl should succeed")
 		})
 	}
 }
@@ -67,9 +65,7 @@ func TestStoreAndGetShortUrl(t *testing.T) {
 
 	configService := internal.NewConfigService()
 	st, err := storage.NewStorage(configService.GetStorageType(), configService.GetDbConnectionUrl())
-	if err != nil {
-		t.Fatal("couldn't load storage due to: ", err)
-	}
+	require.NoError(t, err, "couldn't load storage due to: ", err)
 
 	defer func() {
 		if err = st.Close(); err != nil {
@@ -80,19 +76,13 @@ func TestStoreAndGetShortUrl(t *testing.T) {
 	svc := NewShortURLService(st)
 	for i, url := range urls {
 		urls[i].shortUrl, err = svc.StoreUrl(url.fullUrl, ctx)
-		if err != nil {
-			t.Fatalf("failed to store url %s: %v", url.fullUrl, err)
-		}
+		require.NoError(t, err, "couldn't store short url")
 	}
 
 	for _, url := range urls {
 		fullUrl, err := svc.GetUrl(url.shortUrl, ctx)
-		if err != nil {
-			t.Fatalf("failed to fetch url %s: %v", url.fullUrl, err)
-		}
-		if url.fullUrl != fullUrl {
-			t.Fatalf("failed to fetch url expected: %s\ngot: %v", url.fullUrl, fullUrl)
-		}
+		require.NoError(t, err, "couldn't fetch short url")
+		require.Equal(t, url.fullUrl, fullUrl, "url should match")
 	}
 }
 
@@ -120,9 +110,7 @@ func TestRepeatingStores(t *testing.T) {
 
 	configService := internal.NewConfigService()
 	st, err := storage.NewStorage(configService.GetStorageType(), configService.GetDbConnectionUrl())
-	if err != nil {
-		t.Fatal("couldn't load storage due to: ", err)
-	}
+	require.NoError(t, err, "couldn't load storage due to: ", err)
 
 	defer func() {
 		if err = st.Close(); err != nil {
@@ -133,28 +121,16 @@ func TestRepeatingStores(t *testing.T) {
 	svc := NewShortURLService(st)
 	for i, url := range urls {
 		urls[i].shortUrl, err = svc.StoreUrl(url.fullUrl, ctx)
-		if err != nil {
-			t.Fatalf("failed to store url %s: %v", url.fullUrl, err)
-		}
+		require.NoError(t, err, "couldn't store short url")
 	}
 
 	shortUrl0, _ := svc.StoreUrl(urls[0].fullUrl, ctx)
 
-	if svc.st.GetDbLength() != len(urls) {
-		t.Fatalf("Duplicate insertion. Db length should be %d, but it is %d", len(urls), svc.st.GetDbLength())
-	}
-
-	if shortUrl0 != urls[0].shortUrl {
-		t.Fatalf("short url expected to be %s, got %s", urls[0].shortUrl, shortUrl0)
-	}
+	require.Equal(t, len(urls), svc.st.GetDbLength(), "Duplicate insertion")
+	require.Equal(t, shortUrl0, urls[0].shortUrl, "Urls should match")
 
 	shortUrl1, _ := svc.StoreUrl(urls[1].fullUrl, ctx)
 
-	if svc.st.GetDbLength() != len(urls) {
-		t.Fatalf("Duplicate insertion. Db length should be %d, but it is %d", len(urls), svc.st.GetDbLength())
-	}
-
-	if shortUrl1 != urls[1].shortUrl {
-		t.Fatalf("short url expected to be %s, got %s", urls[0].shortUrl, shortUrl0)
-	}
+	require.Equal(t, len(urls), svc.st.GetDbLength(), "Duplicate insertion")
+	require.Equal(t, shortUrl1, urls[1].shortUrl, "Urls should match")
 }

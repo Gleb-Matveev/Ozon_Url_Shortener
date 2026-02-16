@@ -6,9 +6,12 @@ import (
 	"regexp"
 	"sync"
 	"testing"
+
+	"github.com/stretchr/testify/require"
 )
 
 func TestCreateShortUrl(t *testing.T) {
+	expectedLen := 10
 	tests := []struct {
 		name string
 		url  string
@@ -25,13 +28,9 @@ func TestCreateShortUrl(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			hashString := createShortUrl(tt.url, 0)
 
-			if len(hashString) != 10 {
-				t.Fatalf("expected length 10, got %d (%s)", len(hashString), hashString)
-			}
+			require.Equal(t, len(hashString), expectedLen, "Expected length has to be: %d", expectedLen)
 
-			if !re.MatchString(hashString) {
-				t.Fatalf("url contains invalid characters: %s", hashString)
-			}
+			require.True(t, re.MatchString(hashString), "url contains invalid characters: %s", hashString)
 		})
 	}
 }
@@ -64,9 +63,7 @@ func TestParallelStores(t *testing.T) {
 	}
 
 	st, err := NewStorage(InMemory, "")
-	if err != nil {
-		t.Fatal("couldn't load storage due to: ", err)
-	}
+	require.NoError(t, err, "couldn't load storage due to: ", err)
 
 	defer func() {
 		if err = st.Close(); err != nil {
@@ -81,9 +78,7 @@ func TestParallelStores(t *testing.T) {
 			defer wg.Done()
 
 			shortUrl, e := st.StoreShortUrl(ctx, urls1[i].fullUrl)
-			if e != nil {
-				t.Fatalf("failed to store url %s: %v", urls1[i].fullUrl, e)
-			}
+			require.NoError(t, e, "couldn't store short url")
 
 			urls1[i].shortUrl = shortUrl
 		}(i)
@@ -96,9 +91,7 @@ func TestParallelStores(t *testing.T) {
 			defer wg.Done()
 
 			shortUrl, e := st.StoreShortUrl(ctx, urls2[i].fullUrl)
-			if e != nil {
-				t.Fatalf("failed to store url %s: %v", urls2[i].fullUrl, e)
-			}
+			require.NoError(t, e, "couldn't store short url")
 
 			urls2[i].shortUrl = shortUrl
 		}(i)
@@ -106,7 +99,5 @@ func TestParallelStores(t *testing.T) {
 
 	wg.Wait()
 
-	if st.GetDbLength() != resultLen {
-		t.Fatalf("db length should be %d, but it is %d", resultLen, st.GetDbLength())
-	}
+	require.Equal(t, resultLen, st.GetDbLength(), "Expected length has to equal %d", resultLen)
 }

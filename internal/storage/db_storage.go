@@ -9,6 +9,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
+// SQL_DUPLICATE_CODE is code of an error which represents attempt of duplicate insertion
 const SQL_DUPLICATE_CODE string = "23505"
 
 type ShortUrlStorageDb struct {

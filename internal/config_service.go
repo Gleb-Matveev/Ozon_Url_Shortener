@@ -8,22 +8,12 @@ import (
 
 type ConfigService struct {
 	dbConnectionUrl string
-	user            string
-	password        string
-	databaseName    string
-	dbPort          string
-	host            string
 	appPort         string
 	storageType     storage.TypeOfStorage
 }
 
 func (c *ConfigService) GetDbConnectionUrl() string            { return c.dbConnectionUrl }
-func (c *ConfigService) GetUser() string                       { return c.user }
-func (c *ConfigService) GetPassword() string                   { return c.password }
-func (c *ConfigService) GetDatabaseName() string               { return c.databaseName }
-func (c *ConfigService) GetDbPort() string                     { return c.dbPort }
 func (c *ConfigService) GetAppPort() string                    { return c.appPort }
-func (c *ConfigService) GetHost() string                       { return c.host }
 func (c *ConfigService) GetStorageType() storage.TypeOfStorage { return c.storageType }
 
 func NewConfigService() *ConfigService {
@@ -72,12 +62,7 @@ func NewConfigService() *ConfigService {
 
 	return &ConfigService{
 		dbConnectionUrl: "postgresql://" + user + ":" + password + "@" + host + ":" + dbPort + "/" + databaseName,
-		user:            user,
-		password:        password,
-		databaseName:    databaseName,
-		dbPort:          dbPort,
 		appPort:         appPort,
-		host:            host,
 		storageType:     storageT,
 	}
 }

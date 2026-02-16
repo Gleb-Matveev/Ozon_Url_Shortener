@@ -3,6 +3,8 @@ package internal
 import (
 	"testing"
 	"url_shortener/internal/storage"
+
+	"github.com/stretchr/testify/require"
 )
 
 func TestConfigService(t *testing.T) {
@@ -17,11 +19,7 @@ func TestConfigService(t *testing.T) {
 	t.Setenv("APP_PORT", ":8000")
 
 	cfg := NewConfigService()
-	if cfg.GetDbConnectionUrl() != urlString {
-		t.Fatalf("Expected url to be: %v, got %v", urlString, cfg.GetDbConnectionUrl())
-	}
 
-	if cfg.GetStorageType() != storage.InMemory {
-		t.Fatalf("unexpected storage: %v", cfg.GetStorageType())
-	}
+	require.Equal(t, urlString, cfg.GetDbConnectionUrl(), "Connection URL should match")
+	require.Equal(t, storage.InMemory, cfg.GetStorageType(), "Storage type should match should match")
 }
